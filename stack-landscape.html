@@ -442,7 +442,7 @@
   <div class="credits">Photos: Unsplash (George Prentzas, Vitaly Gariev). Icons: Font Awesome Free, CC BY 4.0.</div></footer>
  <script src="/assets/site.js?v=26d5d745"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="/assets/rollup.js?v=aba734fc"></script>
+<script src="/assets/rollup.js?v=20261105"></script>
 <script>
 (function () {
   const R = window.ROLLUP;
@@ -468,10 +468,6 @@
 
   // ---------- key takeaways (computed from the data so they never drift) ----------
   const layeredPct = Math.round((R.sitesMultiVendorStack / R.totalSites) * 100);
-  // One definition for the whole page: the same-version sign-in sample (falls back to the all-time count if it is missing)
-  const SRX = window.ROLLUP_SENSITIVE;
-  const noVendorOf = SRX && SRX.totalSites ? SRX.totalSites : R.sensitivePagesNoVendor;
-  const noVendorN = SRX && SRX.totalSites ? SRX.totalSites - SRX.sitesWithRiskVendor : R.sensitivePagesNoVendor;
   const top = vendorsSorted[0], second = vendorsSorted[1];
   const topPct = Math.round((top.siteCount / R.totalSites) * 100);
   const ratio = top.siteCount / second.siteCount;
@@ -481,13 +477,14 @@
   document.getElementById("exec-grid").innerHTML = [
     `<b>${esc(top.shortName)} is the most-detected vendor.</b> It appeared on ${top.siteCount} of ${R.totalSites} sites (${topPct}%), ${ratioTxt} ${esc(second.shortName)} (${second.siteCount}).`,
     `<b>Layering is common.</b> ${R.sitesMultiVendorStack} sites (${layeredPct}%) ran two or more vendors at once, such as bot management plus a CAPTCHA or fraud scoring.`,
-    `<b>Some sign-in pages show no recognized vendor.</b> ${noVendorN} of ${noVendorOf} login, signup, checkout or reset pages had none. That is a mix of lightly protected pages, vendors the detector doesn't know yet, and checks that run on the server where a browser can't see them.`,
+    `<b>Many sensitive pages show no recognized vendor.</b> ${R.sensitivePagesNoVendor} login, signup, checkout or reset pages had none. That is a mix of lightly protected pages and vendors the detector doesn't know yet.`,
     `<b>${esc(fragB.name)} is the most fragmented category.</b> ${fragB.vendorCount} vendors across ${fragB.siteCount} sites, with no single vendor above ${fragTop.siteCount}.`
   ].map(t => `<div class="exec-item">${t}</div>`).join("");
 
   // ---------- stat tiles (tap or click to open) ----------
+  const delta = R.totalSites - R.prev.totalSites;
   const tiles = [
-    { id: "panel-sites", value: R.totalSites.toLocaleString(), label: "Websites visited with a vendor detected" },
+    { id: "panel-sites", value: R.totalSites.toLocaleString(), label: "Websites visited with a vendor detected", delta: (delta >= 0 ? "+" : "") + delta + " vs " + R.prev.label },
     { id: "panel-vendors", value: R.vendors.length, label: "Distinct vendors detected", hint: "Tap for the full list ↓" },
     { id: "panel-cats", value: R.buckets.length, label: "Categories", hint: "Tap for the breakdown ↓" },
     { id: "panel-combos", value: layeredPct + "%", label: "Sites running 2+ layered defenses", hint: "Tap for common pairings ↓", highlight: true },
@@ -512,7 +509,7 @@
     tilesEl.appendChild(b);
   });
   document.getElementById("panel-sites").textContent =
-    `Sites with at least one vendor detected, as of the ${new Date(R.generatedAt).toLocaleDateString(undefined, { month: "long", day: "numeric" })} export.`;
+    `Sites with at least one vendor detected, as of the ${new Date(R.generatedAt).toLocaleDateString(undefined, { month: "long", day: "numeric" })} export. It was ${R.prev.totalSites} on ${R.prev.label}.`;
   document.getElementById("panel-vendors").innerHTML =
     `<div class="pcols">${vendorsSorted.map(v => `<div class="pr"><span class="dot" style="background:${bucketColor(v.bucket)}"></span>${esc(v.shortName)}<em>${v.siteCount}</em></div>`).join("")}</div>` +
     `<div class="pnote">Dot color = category · number = sites the vendor was detected on.</div>`;
@@ -766,7 +763,7 @@
 
   // ---------- sensitive pages with no recognized vendor ----------
   document.getElementById("gap-box").innerHTML =
-    `<div class="big tabular">${noVendorN}</div><div><b>of ${noVendorOf} login, signup, checkout and password-reset pages</b>` +
+    `<div class="big tabular">${R.sensitivePagesNoVendor}</div><div><b>Login, signup, checkout and password-reset pages</b>` +
     `<p>No vendor signature was recognized on these. That can mean light protection, a vendor the detector doesn't know yet, or a shared hosted platform. It does not mean the pages are unprotected.</p></div>`;
 
   // ---------- ranked list ----------
@@ -845,7 +842,7 @@
 
   document.getElementById("foot-methodology").innerHTML =
     `Detection is client-side and confidence-weighted (cookie names, script paths, DOM markers). ` +
-    `Only pages where at least one vendor was recognized are counted above. Separately, ${noVendorN} of ${noVendorOf} ` +
+    `Only pages where at least one vendor was recognized are counted above. Separately, ${R.sensitivePagesNoVendor} ` +
     `login, signup, checkout, or password-reset pages showed no recognized vendor at all: a mix of lightly protected ` +
     `pages and vendors the detector doesn't know yet. ` +
     `This view never includes the hostnames or URLs of visited sites — only vendor and category aggregates.`;
