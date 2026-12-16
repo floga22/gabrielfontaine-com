@@ -1,7 +1,8 @@
 /* GET /api/px?k=css|noscript: a 1x1 image loaded by /assets/site.css and by a <noscript> image on every page. It records visits that
    fetch the page's resources even when the page script never runs (kind "beacon" in the Actor Lab signals table, run_id "site:<host>").
    Site copy of the lab's actor-lab/cloudflare/functions/api/px.js. The noscript image passes its page in p=; the style sheet can't,
-   so css beacons record the page that linked the style sheet only when the browser sends it, else "(css)". */
+   so css beacons record the page that linked the style sheet only when the browser sends it, else "(css)".
+   Saves only when the D1 binding LAB_DB (actor-lab-data) is set for the deployment's environment; otherwise it just returns the image. */
 import { nowIso, siteTag, skipEu, serverBlock } from './collect.js';
 const GIF = Uint8Array.from(atob('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'), (c) => c.charCodeAt(0));
 export async function onRequestGet(context) {
