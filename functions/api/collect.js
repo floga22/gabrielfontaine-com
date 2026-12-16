@@ -106,12 +106,3 @@ export async function onRequestPost({ request, env }) {
     .bind(runId, sessionId, page, o.kind, fp, ts, ip, JSON.stringify(doc)).run();
   return json(200, { ok: true });
 }
-
-/* TEMPORARY check while setting up the binding (remove before publishing): GET /api/collect?check=1 says whether LAB_DB is bound
-   and whether the signals table can be read through it. */
-export async function onRequestGet({ request, env }) {
-  if (new URL(request.url).searchParams.get('check') !== '1') return new Response(null, { status: 405 });
-  const out = { bound: !!env.LAB_DB, bindings: Object.keys(env || {}).filter((k) => !/^(ASSETS|__)/.test(k)) };
-  if (env.LAB_DB) { try { const r = await env.LAB_DB.prepare('SELECT COUNT(*) AS n FROM signals').first(); out.signalsRows = r && r.n; } catch (e) { out.error = String(e && e.message || e).slice(0, 200); } }
-  return json(200, out);
-}
