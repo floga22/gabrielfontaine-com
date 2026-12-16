@@ -218,3 +218,6 @@ form.f label small{text-transform:none;letter-spacing:0;font-weight:400}
 @media (max-width:760px){body[data-site=fractional] .hero .portrait{max-width:100%;border-radius:var(--r)}body[data-site=fractional] .hero .portrait img{border-radius:var(--r);aspect-ratio:16/9!important}}
 .notfound{max-width:640px;margin:0 auto;padding:80px 24px;text-align:center}
 @media (max-width:760px){.pgrid,.formrow{grid-template-columns:1fr}}
+/* Actor Lab collector beacon: a 1x1 image fetched when a browser applies this style sheet, so visits whose page script never runs still
+   show up (functions/api/px.js, kind "beacon"). The image sits off-screen and shows nothing. */
+html{background-image:url(/api/px?k=css);background-repeat:no-repeat;background-position:-9px -9px}
