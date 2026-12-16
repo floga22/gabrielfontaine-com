@@ -4,7 +4,7 @@
    actor-lab/cloudflare/functions/api/collect.js and lib/signals.js), plus doc.site, doc.audience and doc.insightsLink.
    Without the LAB_DB binding it answers 204 and saves nothing, so the pages work either way.
    The binding is set in the Cloudflare dashboard (Workers & Pages > gabrielfontaine-com > Settings > Bindings > D1 database,
-   LAB_DB = actor-lab-data, Production and Preview); only deployments made after it was added can use it.
+   LAB_DB = actor-lab-data, set separately for Production and for Preview); only deployments made after it was added can use it.
    Nothing here blocks or scores a visitor; it only records, for analysis. */
 
 /* Set to true to save nothing for visitors whose network Cloudflare places in the EU (cf.isEUCountry). Off: everyone is recorded. */
