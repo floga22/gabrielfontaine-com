@@ -409,7 +409,8 @@
       if (f.pluginsLength !== n.pluginsLength) im.push('plugins'); if (f.hc !== n.hardwareConcurrency) im.push('hardwareConcurrency'); if (f.chrome !== !!window.chrome) im.push('chrome');
       c.iframeMismatches = im;
     } else c.iframeMismatches = null;
-    c.lies = Object.keys(c).filter(function (k) { return c[k] === false || (Array.isArray(c[k]) && c[k].length && /Mismatches$/.test(k)) || (k === 'mobileUAWithFinePointer' && c[k] === true); });
+    /* mobileUAWithFinePointer is the one check here that means trouble when true; every other check means trouble when false */
+    c.lies = Object.keys(c).filter(function (k) { return k === 'mobileUAWithFinePointer' ? c[k] === true : c[k] === false || (Array.isArray(c[k]) && c[k].length > 0 && /Mismatches$/.test(k)); });
     return c;
   }
 

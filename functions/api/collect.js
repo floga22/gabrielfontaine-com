@@ -46,6 +46,14 @@ export function serverBlock(request) {
 const osOf = (s) => { s = String(s || ''); return /Windows/i.test(s) ? 'windows' : /iPhone|iPad|iOS/i.test(s) ? 'ios' : /Android/i.test(s) ? 'android' : /Mac/i.test(s) ? 'mac' : /CrOS|Chrome OS/i.test(s) ? 'chromeos' : /Linux/i.test(s) ? 'linux' : (s ? 'other' : null); };
 
 /* the page's claims (navigator, Intl) against the request's own headers and network */
+/* proxy headers a relay in front of Cloudflare left behind. Cloudflare itself adds x-forwarded-for and x-real-ip on every request, holding the
+   visitor's own address, so those two count only when they name more than one address or a different one. via and forwarded always count. */
+const OWN_IP_HEADERS = ['x-forwarded-for', 'x-real-ip'];
+function proxyLeaks(h, ip) {
+  const onlyOwn = (v) => { const list = String(v).split(',').map((s) => s.trim()).filter(Boolean); return !!ip && list.length === 1 && list[0] === ip; };
+  return ['via', 'x-forwarded-for', 'forwarded', 'x-real-ip'].filter((k) => h[k] !== undefined && !(OWN_IP_HEADERS.includes(k) && onlyOwn(h[k])));
+}
+
 function checks(claims, srv, payload) {
   const c = {}, h = srv.headers, cf = srv.cf, cl = claims || {};
   c.uaMatchesHeader = cl.ua ? cl.ua === (h['user-agent'] || '') : null;
@@ -60,7 +68,7 @@ function checks(claims, srv, payload) {
   c.langCountryMatchesNetwork = langCountry && cf.country ? langCountry[1].toUpperCase() === cf.country : null;
   const org = String(cf.asOrganization || '').toLowerCase();
   c.datacenterGuess = org ? DATACENTER.some((k) => org.indexOf(k) >= 0) : null;
-  c.proxyHeaderLeaks = ['via', 'x-forwarded-for', 'forwarded', 'x-real-ip'].filter((k) => h[k] !== undefined);
+  c.proxyHeaderLeaks = proxyLeaks(h, srv.ip);
   /* round trip: a visitor on the same continent as the Cloudflare site usually has tens of ms; a page claiming a far-away time zone with a 5 ms trip, or a home
      connection with 300+ ms, is worth a look. Only recorded, never judged here. */
   c.tcpRttMs = cf.clientTcpRtt;
@@ -72,7 +80,7 @@ function checks(claims, srv, payload) {
     c.publicIpMatchesRequest = ice.publicIps.length ? ice.publicIps.indexOf(srv.ip) >= 0 : null;
     c.publicIpVersions = [...new Set(ice.publicIps.map(ipVersion))];
   }
-  /* site copy fix: the lab copy also lists datacenterGuess when it is false (a home network); here only a true guess counts */
+  /* datacenterGuess counts only when true: false is an ordinary home or mobile network */
   c.mismatches = Object.keys(c).filter((k) => k === 'datacenterGuess' ? c[k] === true : k === 'proxyHeaderLeaks' ? c[k].length > 0 : c[k] === false);
   return c;
 }
