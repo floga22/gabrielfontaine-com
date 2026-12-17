@@ -1,0 +1,11 @@
+# Cloudflare Pages settings for gabrielfontaine.com, read on each deployment (this file is the source of truth for bindings).
+# Secrets such as FINGERPRINT_SECRET_KEY and OPENROUTER_API_KEY stay in the dashboard and are not set here.
+name = "gabrielfontaine-com"
+pages_build_output_dir = "."
+compatibility_date = "2025-01-01"
+
+# The Actor Lab database. functions/api/collect.js and px.js save visits through it; preview deployments use it too.
+[[d1_databases]]
+binding = "LAB_DB"
+database_name = "actor-lab-data"
+database_id = "991c8cdd-7302-4575-81b4-11b414bc540a"
